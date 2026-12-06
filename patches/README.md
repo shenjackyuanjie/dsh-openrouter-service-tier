@@ -1,6 +1,6 @@
 # 原生宿主补丁
 
-包含 `0.2.2-rc.1` 至 `0.2.2-rc.5` 的五份运行补丁，以及 `0.2.3-alpha.1`、`0.2.3-alpha.2` 各一份匹配补丁。每份文件 `@deepseek-ai__dsh-llm-pi-ai@<版本>.patch` 绑定原始 npm 包的精确版本，只改 `lib/index.js` 与类型声明，不更换宿主其他包。
+包含 `0.2.2-rc.1` 至 `0.2.2-rc.5` 的五份运行补丁，以及 `0.2.3-alpha.1`、`0.2.3-alpha.2`、`0.2.3-alpha.3`、`0.2.3-alpha.4` 各一份匹配补丁。每份文件 `@deepseek-ai__dsh-llm-pi-ai@<版本>.patch` 绑定原始 npm 包的精确版本，只改 `lib/index.js` 与类型声明，不更换宿主其他包。
 
 `0.2.2-rc.3`、`0.2.2-rc.4` 与 `0.2.2-rc.5` 的这两个原始文件逐字节相同，补丁内容一致；仍分别提供文件，是因为 pnpm 的 `patchedDependencies` 键绑定精确版本。请求 tier 使用 OpenRouter 文档支持的五个协议值；Chat Completions、Responses、Messages 均保留原生链。
 
@@ -82,6 +82,16 @@ git apply --check --verbose --directory=.cache/rc0222/0.2.2-rc.2/pristine/packag
 
 官方 alpha.2 的 `lib/index.js`、`lib/types/config.d.ts` 与 alpha.1 逐字节相同，两版补丁内容相同，文件名和 pnpm 的 `patchedDependencies` 键仍必须绑定各自版本。alpha.2 的官方 Cordis / Loader 更新已解决 alpha.1 发行的初始化 ABI 错误；补丁无需更改 Cordis 或 Typert。见[验证记录](../validation/native-tier.md#023-alpha2-适配)。
 
+## 0.2.3-alpha.3 适配
+
+官方 alpha.3 的 `lib/index.js` 与 `lib/types/config.d.ts` 继续保留档位补丁所需的全部锚点。alpha.2 补丁在 alpha.3 原始包上 `git apply --check --verbose` 通过，只有行号偏移；alpha.3 单独提供按原始产物重新生成、功能等价的补丁，用于 pnpm 的精确版本键。
+
+alpha.3 新增 provider row：一条路由可以由 `@deepseek-ai/dsh-llm-pi-ai/provider` 注册，而不是只写在 adapter 的 `providers` dict 中。插件通过 `listConfigurableProviders()` 读取宿主给出的 `settingsNs` 与 `settingsPath`，因此两种形式走同一套档位读写逻辑，`src/` 无需修改。见[验证记录](../validation/native-tier.md#023-alpha3-适配)。
+
+## 0.2.3-alpha.4 适配
+
+官方 alpha.4 在 `streamSimple` 调用选项中新增了原生 `onResponse` 回调并调整了 `toStreamChunks` 参数，因此 alpha.3 补丁的第三个 hunk 无法直接套用。新补丁基于 alpha.4 原始产物重新生成，保留 `onResponse`、图片请求策略与 `bindThinkingToPrefix`，仅在 `...profileOptions(profile, reasoning, apiKey)` 后追加 `onPayload` 档位注入；`lib/types/config.d.ts` 的公开 `PiAiProviderProfile` 接口与 alpha.3 一致。见[验证记录](../validation/native-tier.md#023-alpha4-适配)。
+
 ## 使用 npm 补丁
 
 在实际负责解析原生包的 pnpm 项目中，将版本限定的补丁登记到 `pnpm-workspace.yaml` 的 `patchedDependencies`，再运行 `pnpm install` 并重启 Host：
@@ -91,8 +101,8 @@ patchedDependencies:
   '@deepseek-ai/dsh-llm-pi-ai@0.2.2-rc.1': /absolute/path/to/patches/@deepseek-ai__dsh-llm-pi-ai@0.2.2-rc.1.patch
 ```
 
-`0.2.2-rc.1` 至 `0.2.2-rc.5`、`0.2.3-alpha.2` 分别使用对应版本的键与文件；alpha.1 补丁仅作为兼容候选提供。pnpm 会因登记了补丁却没有对应依赖版本而报 `ERR_PNPM_UNUSED_PATCH`，所以只登记宿主实际安装的版本。本仓库的开发验证使用 `0.2.2-rc.5`。
+`0.2.2-rc.1` 至 `0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.3`、`0.2.3-alpha.4` 分别使用对应版本的键与文件；alpha.1 补丁仅作为兼容候选提供。pnpm 会因登记了补丁却没有对应依赖版本而报 `ERR_PNPM_UNUSED_PATCH`，所以只登记宿主实际安装的版本。本仓库的开发验证使用 `0.2.2-rc.5`。
 
 不要手改 `node_modules`；插件自身的开发依赖补丁不等于运行宿主已打补丁。替换补丁内容后，pnpm 可能复用旧的补丁结果，需要删除该包的 `node_modules` 条目或重建依赖树才会重新应用。
 
-参见[插件 README](../README.md)的安装步骤。本仓库的 `npm run check` 使用 `0.2.2-rc.5` 开发依赖与对应补丁；`npm run test:matrix` 覆盖 `0.2.2-rc.1` 至 `0.2.2-rc.5` 和 `0.2.3-alpha.2`。rc.4 与 rc.5 使用基于相同官方产物生成的独立版本键补丁；其余版本补丁功能等价，随包发布供对应版本宿主使用。
+参见[插件 README](../README.md)的安装步骤。本仓库的 `npm run check` 使用 `0.2.2-rc.5` 开发依赖与对应补丁；`npm run test:matrix` 覆盖 `0.2.2-rc.1` 至 `0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.3` 和 `0.2.3-alpha.4`。rc.4 与 rc.5 使用基于相同官方产物生成的独立版本键补丁；其余版本补丁功能等价，随包发布供对应版本宿主使用。

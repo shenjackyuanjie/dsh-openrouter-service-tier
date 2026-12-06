@@ -1,5 +1,12 @@
 # 变更记录
 
+## 0.5.2 — 2026-12-06
+
+- 适配 DSH `0.2.3-alpha.3` 与 `0.2.3-alpha.4`：
+  - 新增精确版本补丁 `@deepseek-ai__dsh-llm-pi-ai@0.2.3-alpha.3.patch` 与 `@deepseek-ai__dsh-llm-pi-ai@0.2.3-alpha.4.patch`（`alpha.4` 在 `streamSimple` 选项中新增了原生 `onResponse` 回调并调整了 `toStreamChunks` 参数，因此重生成精确补丁，保留 `onPayload` 档位注入与 `onResponse` 共存）。
+  - 扩展 `peerDependencies` 范围，覆盖 `cordis` `4.2.0-alpha.2`／`4.2.0-alpha.3`、`schemastery` `3.20.0-alpha.2`／`3.20.0-alpha.3` 及 DSH `0.2.3-alpha.3`／`0.2.3-alpha.4`。
+  - 把 `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 纳入 `test:matrix` 隔离验证矩阵。核心插件源码无需修改（`listConfigurableProviders()` 已兼容 provider row 与 `providers` dict 两种配置）。
+
 ## 0.5.1 — 2026-11-25
 
 - 支持从 GitHub 源码安装：pnpm 从 git 安装时执行 `prepare` 构建；首次安装需把 pnpm 打印的精确 `allowBuilds` 键写进 profile 的 `pnpm-workspace.yaml` 后重跑同一条命令。`v0.5.0` 标签不含该构建支持，固定到该标签会在构建阶段失败。

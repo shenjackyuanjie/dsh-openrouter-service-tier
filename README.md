@@ -40,7 +40,7 @@ allowBuilds:
 Release 附件是发版时构建好的完整包，内含 `lib/`、`patches/`、`cordis.patch.yml` 与 locale 资源。安装不需要 GitHub 认证，也不会触发构建或要求批准构建脚本：
 
 ```powershell
-dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/download/v0.5.1/shenjackyuanjie-dsh-openrouter-service-tier-0.5.1.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/download/v0.5.2/shenjackyuanjie-dsh-openrouter-service-tier-0.5.2.tgz --ignore-scripts
 ```
 
 把 `web` 换成实际 profile。安装后仍需按[宿主要求](#宿主要求)为当前宿主版本登记 `patchedDependencies` 补丁；未打补丁时命令与工具会拒绝修改档位。
@@ -52,7 +52,7 @@ dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-s
 ```powershell
 npm config set '@shenjackyuanjie:registry' 'https://npm.pkg.github.com' --location=user
 npm login --scope=@shenjackyuanjie --auth-type=legacy --registry=https://npm.pkg.github.com
-dsh plugin --profile web add @shenjackyuanjie/dsh-openrouter-service-tier@0.5.1 --ignore-scripts
+dsh plugin --profile web add @shenjackyuanjie/dsh-openrouter-service-tier@0.5.2 --ignore-scripts
 ```
 
 Username 填 GitHub 用户名，Password 填 PAT；其他 scope 的依赖仍从原 npm registry 获取，认证方法参见 [GitHub npm registry 说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)。首次安装后需在插件管理器启用该 bundle；安装 overlay 只插入配置为空的控制插件，不新增/禁用 provider，也不会默认把请求改为 flex。更换宿主或插件代码后重启 Host，之后的档位修改通过原生 volatile 热更新生效。
@@ -62,14 +62,14 @@ Username 填 GitHub 用户名，Password 填 PAT；其他 scope 的依赖仍从�
 安装本地 tarball 不需要 GitHub 认证：
 
 ```powershell
-dsh plugin --profile web add D:\path\shenjackyuanjie-dsh-openrouter-service-tier-0.5.1.tgz --ignore-scripts
+dsh plugin --profile web add D:\path\shenjackyuanjie-dsh-openrouter-service-tier-0.5.2.tgz --ignore-scripts
 ```
 
 ## 宿主要求
 
 - 支持宿主 `0.2.2-rc.1`、`0.2.2-rc.2`、`0.2.2-rc.3`、`0.2.2-rc.4` 与 `0.2.2-rc.5`。每个版本都需要匹配的 `llm-pi-ai` 档位补丁；补丁随包发布，不要混用。`0.2.2-rc.3`、`0.2.2-rc.4` 与 `0.2.2-rc.5` 的产物逐字节相同，只是补丁版本键不同。未打补丁时，命令与工具会拒绝修改档位。
 - 插件 `0.5.0` 移除了 DSH `0.2.1` 支持。仍使用该系列的用户可继续使用 [插件 `0.4.7`](https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/tag/v0.4.7) 的匹配补丁。
-- `0.5.0` 另支持 DSH `0.2.3-alpha.2`，需要对应的新 Cordis 和精确版本档位补丁。官方 alpha.2 CLI 要求 Node `^24.22.3 || >=26.13.1`。`0.2.3-alpha.1` 仍附有插件级补丁，但官方 npm CLI 在装载 profile 前因 Cordis ABI 不匹配而退出，不建议使用该宿主版本。见[验证记录](./validation/native-tier.md#023-alpha2-适配)。
+- 支持 DSH `0.2.3-alpha.2`、`0.2.3-alpha.3` 与 `0.2.3-alpha.4`，三者分别需要匹配的 Cordis 和精确版本档位补丁。官方 Alpha CLI 要求 Node `^24.22.3 || >=26.13.1`。`0.2.3-alpha.1` 仍附有插件级补丁，但官方 npm CLI 在装载 profile 前因 Cordis ABI 不匹配而退出，不建议使用该宿主版本。见[验证记录](./validation/native-tier.md#023-alpha2-适配)、[alpha.3 验证记录](./validation/native-tier.md#023-alpha3-适配)与 [alpha.4 验证记录](./validation/native-tier.md#023-alpha4-适配)。
 - 补丁登记在实际解析 `@deepseek-ai/dsh-llm-pi-ai` 的 pnpm 项目中，运行 `pnpm install` 并重启 Host：
 
 ```yaml
@@ -112,7 +112,7 @@ patchedDependencies:
 
 档位通过**原生 `llm-pi-ai` 插件设置入口**、`/openrouter-tier` 命令或 `openrouter_service_tier` 工具修改。本插件没有专用设置面板、客户端 bundle 或自己的档位 namespace，控制插件配置固定为 `{}`。
 
-在原生 `llm-pi-ai` 设置中找到 `providers.openrouter`，档位配置如下（需要先安装对应宿主版本的补丁）：
+在原生 `llm-pi-ai` 设置中找到 `openrouter` 路由。它通常位于 `providers.openrouter`；DSH `0.2.3-alpha.3` 也允许把一条路由配置为独立的 provider row，此时设置 namespace 与路径由宿主动态提供。档位配置如下（需要先安装对应宿主版本的补丁）：
 
 | 设置       | 原生配置字段                             | 取值与行为                                                                                         |
 | ---------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -124,6 +124,12 @@ patchedDependencies:
 例如，先执行 `/openrouter-tier flex`，再执行 `/openrouter-tier openai/gpt-6-luna priority`，就会让该模型使用 priority，其他模型使用 flex。需要让某个模型完全不带档位时使用模型 `omit`；要恢复全局底层继承时使用 `/openrouter-tier reset`。保存后无需重启，只影响新准备的请求。
 
 ## 升级
+
+### 适配 DSH 0.2.3-alpha.3 / 0.2.3-alpha.4
+
+1. 安装当前 `0.5.2` 版本（包含 alpha.3 与 alpha.4 补丁）。
+2. 把实际解析 `@deepseek-ai/dsh-llm-pi-ai` 的 pnpm 项目中的 `patchedDependencies` 键与补丁文件一起改为宿主实际安装的 `0.2.3-alpha.3` 或 `0.2.3-alpha.4`，然后运行 `pnpm install`。
+3. 重启 Host，执行 `/openrouter-tier` 确认档位可读写。alpha.3 起引入的 provider row 与 `providers` dict 两种路由形式都由插件动态定位，不需要改插件配置。
 
 ### 插件 0.5.0 → 0.5.1
 
@@ -156,7 +162,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 npm run check
 ```
 
-`npm run check` 覆盖 rc.5；`npm run test:matrix` 用官方 tarball 在隔离目录分别跑 `0.2.2-rc.1`、`0.2.2-rc.2`、`0.2.2-rc.3`、`0.2.2-rc.4`、`0.2.2-rc.5` 与 `0.2.3-alpha.2`；`npm run test:matrix -- 0.2.3-alpha.1` 单独检查 alpha.1（目前会复现上游启动失败）。`npm run check` 依次执行 `format:check`（Prettier 格式检查）、`typecheck`（类型检查）与离线测试（构建后 `node --test`，覆盖 Loader / LLM / Settings 回归与 zh/en locale、图标等显示资源）。改写格式运行 `npm run format`。真实宿主与请求的验收记录见 [validation/native-tier.md](./validation/native-tier.md)。
+`npm run check` 覆盖 rc.5；`npm run test:matrix` 用官方 tarball 在隔离目录分别跑 `0.2.2-rc.1`、`0.2.2-rc.2`、`0.2.2-rc.3`、`0.2.2-rc.4`、`0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.3` 与 `0.2.3-alpha.4`；`npm run test:matrix -- 0.2.3-alpha.1` 单独检查 alpha.1（目前会复现上游启动失败）。`npm run check` 依次执行 `format:check`（Prettier 格式检查）、`typecheck`（类型检查）与离线测试（构建后 `node --test`，覆盖 Loader / LLM / Settings 回归与 zh/en locale、图标等显示资源）。改写格式运行 `npm run format`。真实宿主与请求的验收记录见 [validation/native-tier.md](./validation/native-tier.md)。
 
 ## 发布
 

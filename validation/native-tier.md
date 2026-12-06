@@ -202,3 +202,24 @@ alpha.1 补丁只是插件级适配，不把 alpha.1 列为通过验收的官方
 - `npm run test:matrix` 覆盖 RC1–RC5 和 alpha.2，检查归档恰好包含五份 RC 补丁和两份精确 Alpha 补丁，并拒绝 `0.2.1` 和未验证的后续版本。
 
 验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
+
+## 0.2.3-alpha.3 适配
+
+验证日期：2026-12-02（2026-12-06 随 `0.5.2` 复跑）。插件版本：`0.5.2`。目标宿主：`0.2.3-alpha.3`，保留 RC1–RC5、alpha.1 候选与 alpha.2 的既有支持。
+
+- 官方 [dsh-llm-pi-ai tarball](https://registry.npmjs.org/@deepseek-ai/dsh-llm-pi-ai/-/dsh-llm-pi-ai-0.2.3-alpha.3.tgz) npm shasum：`18d7113a9ca54922baf72e12d6a436e968f8a20e`，矩阵同时校验 SHA-512。
+- alpha.2 补丁在 alpha.3 原始包上 `git apply --check --verbose` 通过，两个目标文件均命中，只有行号偏移；alpha.3 单独生成功能等价的精确版本补丁，供 pnpm 精确版本键使用。补丁后 `node --check` 通过。
+- alpha.3 新增 provider row。插件原有的 `listConfigurableProviders()` → `settingsNs` / `settingsPath` 动态定位同时覆盖 `providers` dict 与独立 row，核心 `src/` 无需修改。
+- `npm run check` 使用 rc.5 开发依赖通过：Prettier、TypeScript、构建与 26/26 离线测试。
+- `npm run test:matrix -- 0.2.3-alpha.3` 使用实际插件 tarball、Cordis `4.2.0-alpha.2`、Loader/Group/Include `1.2.0-alpha.2`、Schemastery `3.20.0-alpha.2` 与 pi-ai `1.6.0`，通过原包双哈希、精确补丁、peer 与官方 app-boot 兼容性检查；26/26 离线用例通过，0 失败、0 跳过。
+
+## 0.2.3-alpha.4 适配
+
+验证日期：2026-12-06。插件版本：`0.5.2`。目标宿主：`0.2.3-alpha.4`，保留 RC1–RC5、alpha.1 候选与 alpha.2／alpha.3 的既有支持。
+
+- 官方 [dsh-llm-pi-ai tarball](https://registry.npmjs.org/@deepseek-ai/dsh-llm-pi-ai/-/dsh-llm-pi-ai-0.2.3-alpha.4.tgz) npm shasum：`b87051608e13c87e0d216d899276a58c7ea37386`，矩阵同时校验 SHA-512。
+- `0.2.3-alpha.4` 在 `streamSimple` 选项中新增原生 `onResponse` 回调并调整 `toStreamChunks` 参数，alpha.3 补丁第三个 hunk 无法直接应用；基于 alpha.4 原始产物重新生成精确版本补丁 `patches/@deepseek-ai__dsh-llm-pi-ai@0.2.3-alpha.4.patch`，保留 `onResponse`、`bindThinkingToPrefix` 与图片策略，`node --check` 与 `git apply --check --verbose` 均通过。
+- `peerDependencies` 扩展覆盖 Cordis `4.2.0-alpha.3`、Schemastery `3.20.0-alpha.3` 及 DSH `0.2.3-alpha.4`。
+- `npm run test:matrix` 覆盖 `0.2.2-rc.1` 至 `0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.3` 与 `0.2.3-alpha.4`（其中 alpha.4 使用 Cordis `4.2.0-alpha.3`、Loader/Group/Include `1.2.0-alpha.3`、Schemastery `3.20.0-alpha.3` 与 pi-ai `1.8.0`），全矩阵 26/26 离线用例通过、0 失败、0 跳过，`pnpm peers check` 无冲突，并拒绝 `0.2.1` 及未验证的 `0.2.3-alpha.5`／`0.2.3`。
+
+验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
