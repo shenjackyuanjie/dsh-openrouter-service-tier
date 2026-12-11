@@ -223,3 +223,17 @@ alpha.1 补丁只是插件级适配，不把 alpha.1 列为通过验收的官方
 - `npm run test:matrix` 覆盖 `0.2.2-rc.1` 至 `0.2.2-rc.5`、`0.2.3-alpha.2`、`0.2.3-alpha.3` 与 `0.2.3-alpha.4`（其中 alpha.4 使用 Cordis `4.2.0-alpha.3`、Loader/Group/Include `1.2.0-alpha.3`、Schemastery `3.20.0-alpha.3` 与 pi-ai `1.8.0`），全矩阵 26/26 离线用例通过、0 失败、0 跳过，`pnpm peers check` 无冲突，并拒绝 `0.2.1` 及未验证的 `0.2.3-alpha.5`／`0.2.3`。
 
 验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
+
+## 0.3.0-alpha.1 适配
+
+验证日期：2026-12-11。插件版本：`0.5.3`。目标宿主：`0.3.0-alpha.1`，保留 RC1–RC5、alpha.1 候选与 alpha.2／alpha.3／alpha.4 的既有支持。
+
+- 官方 [dsh-llm-pi-ai tarball](https://registry.npmjs.org/@deepseek-ai/dsh-llm-pi-ai/-/dsh-llm-pi-ai-0.3.0-alpha.1.tgz) npm shasum：`228f836e3a2d27a87b3050815941250312a2404d`，矩阵同时校验 SHA-512。
+- 原始 `lib/index.js` SHA-256 `ed9e91ce1ee502cf9838a6ccd9dc718fe9ec46b49d99eeb3134135e14b19e83d`（154801 字节）；`lib/types/config.d.ts` SHA-256 `1e4d8233d2e9cdc8fc950397f5ac511394e2c2585f15b20d7291a1ed17dbb3a5`（23204 字节）。
+- `0.3.0-alpha.1` 的 `PiAiAdapter` 新增 `imageRequestPricing` 覆写，`streamSimple` 选项中的 `onResponse` 与 `toStreamChunks` 尾参沿用 alpha.4 形态。alpha.4 补丁在新原始包上 `git apply --check --verbose` 通过、只有行号偏移；仍按新产物重新生成 `patches/@deepseek-ai__dsh-llm-pi-ai@0.3.0-alpha.1.patch`，内容与 alpha.4 补丁等价，区别只在 hunk 行号与文件 blob 哈希。
+- `peerDependencies` 扩展覆盖 Cordis `4.2.0-alpha.4`、Schemastery `3.20.0-alpha.4` 与 DSH `0.3.0-alpha.1`。`listConfigurableProviders()`、`settings.describe({ redactSecrets: true })` 与带 revision 的 `settings.mutate()` 在 `0.3.0-alpha.1` 未变，`src/` 无需修改。
+- `npm run check` 使用 rc.5 开发依赖通过：Prettier、TypeScript、构建与 26/26 离线测试。
+- `npm run test:matrix -- 0.3.0-alpha.1` 使用实际插件 tarball、Cordis `4.2.0-alpha.4`、Loader/Group/Include `1.2.0-alpha.4`、Schemastery `3.20.0-alpha.4` 与 pi-ai `1.9.0`，通过原包双哈希、精确补丁、peer 与官方 app-boot 兼容性检查；26/26 离线用例通过，0 失败、0 跳过。
+- `npm run test:matrix -- 0.2.3-alpha.4` 复跑同样 26/26 通过，确认矩阵脚本改动未影响既有版本。
+
+验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。

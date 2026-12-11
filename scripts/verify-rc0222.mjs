@@ -20,6 +20,7 @@ const supported = [
   '0.2.3-alpha.2',
   '0.2.3-alpha.3',
   '0.2.3-alpha.4',
+  '0.3.0-alpha.1',
 ];
 const args = process.argv.slice(2);
 // alpha.1 的官方 npm 依赖无法启动；显式传版本可复现上游故障。
@@ -63,6 +64,15 @@ const alpha4Base = {
   '@deepseek-ai/schemastery': '3.20.0-alpha.3',
   '@earendil-works/pi-ai': '1.8.0',
 };
+const alpha0301Base = {
+  ...rcBase,
+  '@deepseek-ai/cordis': '4.2.0-alpha.4',
+  '@deepseek-ai/cordis-plugin-loader': '1.2.0-alpha.4',
+  '@deepseek-ai/cordis-plugin-group': '1.2.0-alpha.4',
+  '@deepseek-ai/cordis-plugin-include': '1.2.0-alpha.4',
+  '@deepseek-ai/schemastery': '3.20.0-alpha.4',
+  '@earendil-works/pi-ai': '1.9.0',
+};
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
@@ -88,13 +98,15 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.2.3-alpha.4'
-      ? alpha4Base
-      : version === '0.2.3-alpha.3'
-        ? alpha3Base
-        : version === '0.2.3-alpha.2'
-          ? alpha2Base
-          : rcBase;
+    version === '0.3.0-alpha.1'
+      ? alpha0301Base
+      : version === '0.2.3-alpha.4'
+        ? alpha4Base
+        : version === '0.2.3-alpha.3'
+          ? alpha3Base
+          : version === '0.2.3-alpha.2'
+            ? alpha2Base
+            : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -189,7 +201,7 @@ for (const version of versions) {
     const binding = native.indexOf('const { context, digest } = bindThinkingToPrefix(');
     assert.ok(binding >= 0 && binding < stream, version + ' 的 thinking 前缀绑定必须先于档位注入');
     const streamArgsTail =
-      version === '0.2.3-alpha.4'
+      version === '0.2.3-alpha.4' || version === '0.3.0-alpha.1'
         ? 'model.contextWindow, options.signal, model.id, digest, () => lastResponse)'
         : 'model.contextWindow, options.signal, model.id, digest)';
     assert.ok(native.includes(streamArgsTail), version + ' 必须把 prefix digest 传给流式转换');
@@ -205,7 +217,13 @@ for (const version of versions) {
   );
   assert.equal(getDshRuntimeVersion(), version);
   assert.equal(evaluatePluginCompatibility(manifest), undefined, version + ' 必须通过宿主检查');
-  for (const alpha of ['0.2.3-alpha.1', '0.2.3-alpha.2', '0.2.3-alpha.3', '0.2.3-alpha.4']) {
+  for (const alpha of [
+    '0.2.3-alpha.1',
+    '0.2.3-alpha.2',
+    '0.2.3-alpha.3',
+    '0.2.3-alpha.4',
+    '0.3.0-alpha.1',
+  ]) {
     assert.equal(evaluatePluginCompatibility(manifest, {}, alpha), undefined);
   }
   for (const unsupported of [
@@ -218,6 +236,8 @@ for (const version of versions) {
     '0.2.2',
     '0.2.3-alpha.5',
     '0.2.3',
+    '0.3.0-alpha.2',
+    '0.3.0',
   ]) {
     assert.equal(
       evaluatePluginCompatibility(manifest, {}, unsupported)?.exempted,

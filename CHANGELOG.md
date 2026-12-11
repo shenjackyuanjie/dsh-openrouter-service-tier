@@ -1,5 +1,12 @@
 # 变更记录
 
+## 0.5.3 — 2026-12-11
+
+- 适配 DSH `0.3.0-alpha.1`：
+  - 新增精确版本补丁 `@deepseek-ai__dsh-llm-pi-ai@0.3.0-alpha.1.patch`。官方产物新增 `PiAiAdapter.imageRequestPricing` 覆写，档位逻辑、`onPayload` 注入位置、thinking 前缀绑定与图片请求策略保持不变；补丁按新原始产物重生成，`git apply --check --verbose` 两个文件命中。
+  - 扩展 `peerDependencies` 范围，覆盖 `cordis` `4.2.0-alpha.4`、`schemastery` `3.20.0-alpha.4` 及 DSH `0.3.0-alpha.1`。
+  - 把 `0.3.0-alpha.1` 纳入 `test:matrix` 隔离验证矩阵（Cordis `4.2.0-alpha.4`、Loader/Group/Include `1.2.0-alpha.4`、Schemastery `3.20.0-alpha.4`、pi-ai `1.9.0`），26/26 离线用例通过。核心插件源码无需修改：`listConfigurableProviders()`、`settings.describe()` 与带 revision 的 `settings.mutate()` 在 `0.3.0-alpha.1` 保持兼容。
+
 ## 0.5.2 — 2026-12-06
 
 - 适配 DSH `0.2.3-alpha.3` 与 `0.2.3-alpha.4`：
