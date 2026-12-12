@@ -237,3 +237,15 @@ alpha.1 补丁只是插件级适配，不把 alpha.1 列为通过验收的官方
 - `npm run test:matrix -- 0.2.3-alpha.4` 复跑同样 26/26 通过，确认矩阵脚本改动未影响既有版本。
 
 验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
+
+## 0.3.0-rc.1 适配
+
+验证日期：2026-12-12。插件版本：`0.5.4`。目标宿主：`0.3.0-rc.1`，保留 RC1–RC5、alpha.1 候选、alpha.2／alpha.3／alpha.4 与 0.3.0-alpha.1 的既有支持。
+
+- 官方 [dsh-llm-pi-ai tarball](https://registry.npmjs.org/@deepseek-ai/dsh-llm-pi-ai/-/dsh-llm-pi-ai-0.3.0-rc.1.tgz) npm shasum：`1cf2875f3a43700716b72da2f9396a8089d5b74b`，矩阵同时校验 SHA-512。
+- 原始 `lib/index.js`（154801 字节，SHA-256 `ed9e91ce…`）与 `lib/types/config.d.ts`（23204 字节，SHA-256 `1e4d8233…`）与 `0.3.0-alpha.1` 逐字节相同。alpha.1 补丁在 rc.1 原始包上直接套用且产物一致，因此 rc.1 补丁与 alpha.1 补丁内容逐字节相同（两者 SHA-256 均为 `9400643382350baa72118f35315057dc39db6eecb0be5859fff3f5c928e58c8e`），单独成文件只为 pnpm 的精确版本键。
+- `peerDependencies` 扩展覆盖正式版 Cordis `4.2.0`、Schemastery `3.20.0` 与 DSH `0.3.0-rc.1`。`listConfigurableProviders()`、`settings.describe({ redactSecrets: true })` 与带 revision 的 `settings.mutate()` 在 `0.3.0-rc.1` 未变，`src/` 无需修改。
+- `npm run check` 使用 rc.5 开发依赖通过：Prettier、TypeScript、构建与 26/26 离线测试。
+- `npm run test:matrix -- 0.3.0-rc.1` 使用实际插件 tarball、Cordis `4.2.0`、Loader/Group/Include `1.2.0`、Schemastery `3.20.0` 与 pi-ai `1.9.0`，通过原包双哈希、精确补丁、peer 与官方 app-boot 兼容性检查；26/26 离线用例通过，0 失败、0 跳过。
+
+验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
