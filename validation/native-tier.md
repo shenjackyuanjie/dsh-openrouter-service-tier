@@ -203,6 +203,22 @@ alpha.1 补丁只是插件级适配，不把 alpha.1 列为通过验收的官方
 
 验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
 
+## 0.3.0-rc.2 适配
+
+验证日期：2026-12-15。插件版本：`0.5.5`。目标宿主：`0.3.0-rc.2`，保留 RC1–RC5、alpha.1 候选、alpha.2／alpha.3／alpha.4、0.3.0-alpha.1 与 0.3.0-rc.1 的既有支持。
+
+- 官方 [dsh-llm-pi-ai tarball](https://registry.npmjs.org/@deepseek-ai/dsh-llm-pi-ai/-/dsh-llm-pi-ai-0.3.0-rc.2.tgz) npm shasum：`ced93e6de36cdfaeb678f7d3aa0c0e8f790fef4a`，integrity `sha512-P1qIcQRtfmipAKmXER+i/C99W51u2KpLBfsCCfjzNYVbBf9oygm5XF/jHfmQSxidca5QbbeOEMBCyV6sJ6mwFg==`，矩阵同时校验 SHA-1 与 SHA-512。
+- 原始 `lib/index.js`（154801 字节，SHA-256 `ed9e91ce1ee502cf9838a6ccd9dc718fe9ec46b49d99eeb3134135e14b19e83d`）与 `lib/types/config.d.ts`（23204 字节，SHA-256 `1e4d8233d2e9cdc8fc950397f5ac511394e2c2585f15b20d7291a1ed17dbb3a5`）与 `0.3.0-rc.1`、`0.3.0-alpha.1` 逐字节相同。`git apply --check --verbose` 在全新官方 rc.2 原始包上明确命中两个文件；rc.2 补丁与 rc.1、alpha.1 补丁内容逐字节相同（SHA-256 均为 `9400643382350baa72118f35315057dc39db6eecb0be5859fff3f5c928e58c8e`），单独成文件只为 pnpm 的精确版本键。补丁后 `lib/index.js`（156574 字节，SHA-256 `8293f4273f7a318603b169c6f7d1c6fc8901b3edaeaea02b0a3958cfe130eef5`）与 rc.1 补丁产物逐字节一致。
+- `peerDependencies` 扩展：`dsh-commands`、`dsh-llm`、`dsh-settings`、`dsh-tools` 追加 `0.3.0-rc.2`；`cordis`（rc.2 要求 `~4.2.0`，由已声明的 `4.2.0` 覆盖）与 `schemastery`（要求 `~3.20.0`，由已声明的 `3.20.0` 覆盖）沿用 rc.1 范围，历史版本声明全部保留。
+- 官方伴随包逐包复验：`dsh-llm-pi-ai` 两原始文件与 rc.1 逐字节相同；`dsh-commands`、`dsh-credentials`、`dsh-settings` 运行代码与 rc.1 相同；`dsh-llm` 仅更新 README 文档；`dsh-tools` 仅 `contracts` 类型注释中的内部文档路径由 `implemented` 改为 `archived`，类型契约无变化；`dsh-app-boot` 随 rc.2 的 Computer use bundle 退役调整了 CUA 迁移与 profile 逻辑，官方 `evaluatePluginCompatibility()` 接受插件 manifest 并拒绝未声明的 `0.3.0-rc.3` 与 `0.3.0`。`listConfigurableProviders()`、`settings.describe({ redactSecrets: true })` 与带 revision 的 `settings.mutate()` 在 `0.3.0-rc.2` 下保持兼容，`src/` 无需修改。
+- `npm run check` 使用 rc.5 开发依赖通过：Prettier、TypeScript、构建与 26/26 离线测试。
+- 在隔离的官方 rc.2 依赖树（`.cache/matrix-022/0.3.0-rc.2`：`@deepseek-ai/dsh-*@0.3.0-rc.2`、Cordis `4.2.0`、Loader/Group/Include `1.2.0`、Schemastery `3.20.0`、pi-ai `1.9.0`）上，对插件 `src/` 执行 TypeScript `--noEmit` 类型检查与 `tsc` 构建均通过，生成 10 个 `lib/` 输出文件。
+- `npm run test:matrix -- 0.3.0-rc.2` 使用实际插件 tarball 与官方 rc.2 依赖，通过原包双哈希、精确补丁、peer 与官方 app-boot 兼容性检查；26/26 离线用例通过，0 失败、0 跳过。
+- `npm run test:matrix -- 0.3.0-rc.1` 回归复跑 26/26 通过，0 失败、0 跳过，确认矩阵脚本改动未影响既有版本。
+- 最终发布归档由 `pnpm pack --pack-destination dist` 生成，含 `lib/`、`patches/`（新增 rc.2 精确版本补丁）、`cordis.patch.yml` 与 locale 资源。
+
+验证边界：没有安装到用户正在使用的 profile，未连接真实 OpenRouter；SDK 请求使用 loopback 假服务。
+
 ## 0.2.3-alpha.3 适配
 
 验证日期：2026-12-02（2026-12-06 随 `0.5.2` 复跑）。插件版本：`0.5.2`。目标宿主：`0.2.3-alpha.3`，保留 RC1–RC5、alpha.1 候选与 alpha.2 的既有支持。

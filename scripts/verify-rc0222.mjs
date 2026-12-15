@@ -22,6 +22,7 @@ const supported = [
   '0.2.3-alpha.4',
   '0.3.0-alpha.1',
   '0.3.0-rc.1',
+  '0.3.0-rc.2',
 ];
 const args = process.argv.slice(2);
 // alpha.1 的官方 npm 依赖无法启动；显式传版本可复现上游故障。
@@ -108,7 +109,7 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.3.0-rc.1'
+    version === '0.3.0-rc.1' || version === '0.3.0-rc.2'
       ? rc0300Base
       : version === '0.3.0-alpha.1'
         ? alpha0301Base
@@ -213,7 +214,10 @@ for (const version of versions) {
     const binding = native.indexOf('const { context, digest } = bindThinkingToPrefix(');
     assert.ok(binding >= 0 && binding < stream, version + ' 的 thinking 前缀绑定必须先于档位注入');
     const streamArgsTail =
-      version === '0.2.3-alpha.4' || version === '0.3.0-alpha.1' || version === '0.3.0-rc.1'
+      version === '0.2.3-alpha.4' ||
+      version === '0.3.0-alpha.1' ||
+      version === '0.3.0-rc.1' ||
+      version === '0.3.0-rc.2'
         ? 'model.contextWindow, options.signal, model.id, digest, () => lastResponse)'
         : 'model.contextWindow, options.signal, model.id, digest)';
     assert.ok(native.includes(streamArgsTail), version + ' 必须把 prefix digest 传给流式转换');
@@ -236,6 +240,7 @@ for (const version of versions) {
     '0.2.3-alpha.4',
     '0.3.0-alpha.1',
     '0.3.0-rc.1',
+    '0.3.0-rc.2',
   ]) {
     assert.equal(evaluatePluginCompatibility(manifest, {}, alpha), undefined);
   }
@@ -250,6 +255,7 @@ for (const version of versions) {
     '0.2.3-alpha.5',
     '0.2.3',
     '0.3.0-alpha.2',
+    '0.3.0-rc.3',
     '0.3.0',
   ]) {
     assert.equal(

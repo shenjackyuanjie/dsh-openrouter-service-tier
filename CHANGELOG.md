@@ -1,5 +1,13 @@
 # 变更记录
 
+## 0.5.5 — 2026-12-15
+
+- 适配 DSH `0.3.0-rc.2`：
+  - 新增精确版本补丁 `@deepseek-ai__dsh-llm-pi-ai@0.3.0-rc.2.patch`。官方 rc.2 的 `lib/index.js`（154801 字节，SHA-256 `ed9e91ce…`）与 `lib/types/config.d.ts`（23204 字节，SHA-256 `1e4d8233…`）与 `0.3.0-rc.1`／`0.3.0-alpha.1` 逐字节相同，补丁内容与 rc.1 补丁逐字节相同（SHA-256 `94006433…`），单独成文件只为匹配 pnpm 的精确版本键；`git apply --check --verbose` 两个文件命中，补丁后 `lib/index.js` 与 rc.1 产物逐字节一致。
+  - 扩展 `peerDependencies`：四个 DSH 包追加 `0.3.0-rc.2`；`cordis` `4.2.0` 与 `schemastery` `3.20.0` 已覆盖 rc.2 的 `~4.2.0`／`~3.20.0` 要求，历史版本声明全部保留。
+  - `0.3.0-rc.2` 继续使用 Cordis `4.2.0`、Loader/Group/Include `1.2.0`、Schemastery `3.20.0` 与 pi-ai `1.9.0`。官方伴随包中 `dsh-llm` 仅改文档，`dsh-tools` 仅改类型注释中的内部文档路径，`dsh-app-boot` 随 rc.2 的 Computer use bundle 退役调整；插件 `src/` 无需修改。
+  - 隔离验证矩阵新增 `0.3.0-rc.2`：通过官方 tarball 双哈希、精确补丁、peer 与官方 `dsh-app-boot` 兼容性检查，26/26 离线用例通过、0 失败、0 跳过；另在官方 rc.2 依赖树上通过 TypeScript 类型检查与构建。
+
 ## 0.5.4 — 2026-12-12
 
 - 适配 DSH `0.3.0-rc.1`：
