@@ -1,8 +1,8 @@
 diff --git a/lib/index.js b/lib/index.js
-index 8a3f3cf..cc6d05f 100644
+index 8844701..4d64c59 100644
 --- a/lib/index.js
 +++ b/lib/index.js
-@@ -1084,7 +1084,32 @@ const modelProfile = z.object({
+@@ -1090,7 +1090,32 @@ const modelProfile = z.object({
  });
  /** A {@link modelProfile} whose id lives in the `modelOverrides` dict key. */
  const modelOverride = z.object(modelFields);
@@ -35,7 +35,7 @@ index 8a3f3cf..cc6d05f 100644
  	apiKeyEnv: z.string().role("credential-ref"),
  	displayName: z.string(),
  	api: z.union(supportedProtocols()),
-@@ -2240,6 +2265,8 @@ var PiAiAdapter = class extends LlmAdapter {
+@@ -2275,6 +2300,8 @@ var PiAiAdapter = class extends LlmAdapter {
  			if (options.stop !== void 0) throw new LlmError("llm-pi-ai does not support GenerateOptions.stop", "UNSUPPORTED_OPTION");
  			const profile = this.profileOf(snapshot, options.provider);
  			const model = this.modelOf(snapshot, options.provider, options.model);
@@ -44,7 +44,7 @@ index 8a3f3cf..cc6d05f 100644
  			const updates = conversationUpdates(model);
  			const tools = options.tools ?? [];
  			const request = model.api === "anthropic-messages" && updates.toolUpdate === "in-history" && tools.every((tool) => tool.deferLoading === true) && options.messages.some((message) => message.role === "developer" && message.content.some((block) => block.type === "tool-addition" || block.type === "tool-removal")) ? {
-@@ -2287,6 +2314,10 @@ var PiAiAdapter = class extends LlmAdapter {
+@@ -2322,6 +2349,10 @@ var PiAiAdapter = class extends LlmAdapter {
  				let lastResponse;
  				const iterator = toStreamChunks(snapshot.models.streamSimple(model, context, {
  					...profileOptions(profile, reasoning, apiKey),
@@ -55,7 +55,7 @@ index 8a3f3cf..cc6d05f 100644
  					onResponse: (response) => {
  						lastResponse = response;
  					},
-@@ -3532,4 +3563,4 @@ function apply(ctx, config) {
+@@ -3571,4 +3602,4 @@ function apply(ctx, config) {
  	});
  }
  //#endregion
