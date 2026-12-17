@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // 只写入被忽略的 .cache 目录，不修改开发依赖、profile 或真实上游。
 const project = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
-const supported = ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3'];
+const supported = ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
 assert.ok(
@@ -39,7 +39,7 @@ const alphaBase = {
   '@deepseek-ai/cordis-plugin-include': '1.2.0-alpha.4',
   '@deepseek-ai/schemastery': '3.20.0-alpha.4',
 };
-const rc3Base = {
+const currentRcBase = {
   ...rcBase,
   '@deepseek-ai/cordis': '4.2.1',
   '@deepseek-ai/cordis-plugin-loader': '1.2.1',
@@ -72,7 +72,11 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.3.0-rc.3' ? rc3Base : version === '0.3.0-alpha.1' ? alphaBase : rcBase;
+    version === '0.3.0-rc.3' || version === '0.3.0-rc.4'
+      ? currentRcBase
+      : version === '0.3.0-alpha.1'
+        ? alphaBase
+        : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -184,7 +188,7 @@ for (const version of versions) {
     '0.2.3-alpha.4',
     '0.2.9',
     '0.3.0-alpha.2',
-    '0.3.0-rc.4',
+    '0.3.0-rc.5',
     '0.3.0',
   ]) {
     assert.equal(

@@ -2,6 +2,12 @@
 
 验证日期：2026-11-14。插件版本：`0.4.6`。目标宿主：`0.2.1-rc.2` 至 `0.2.1-rc.5` 与 `0.2.2-rc.1` 至 `0.2.2-rc.3`。兼容验证只使用 npm 官方发布产物，未混用公开源码树或内部源码变体，未部署、修改运行中 profile 或重启服务；验证通过后按项目既有 GitHub Packages 渠道发布。
 
+## 0.6.1 验证（0.3.0-rc.4）
+
+- 官方 rc.4 原始 `lib/index.js` 与 `lib/types/config.d.ts` 和 rc.3 逐字节一致；精确版本补丁以 `@0.3.0-rc.4.patch` 单独登记，不改变补丁内容、应用位置或插件控制逻辑。原始文件哈希见 [补丁说明](../patches/README.md)。
+- `pnpm run check` 使用 rc.4 开发依赖；`pnpm run test:matrix` 对 alpha.1、rc.1、rc.2、rc.3 与 rc.4 分别验证 npm 官方归档双哈希、精确补丁、peer 依赖、官方 app-boot 版本门禁和原生请求链。
+- 三协议请求仍在 loopback 假服务上验证；不发送真实 OpenRouter 请求，不读取或修改生产 profile。
+
 ## 0.4.6 验证（0.2.2-rc.3）
 
 验证日期：2026-11-14。插件版本：`0.4.6`。目标宿主：`0.2.2-rc.3`，并保留 `0.2.2-rc.1`／`rc.2` 与 `0.2.1-rc.2` 至 `rc.5` 的既有支持。全部素材来自 `https://registry.npmjs.org` 公开 tarball。
