@@ -10,7 +10,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // 只写入被忽略的 .cache 目录，不修改开发依赖、profile 或真实上游。
 const project = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
-const supported = ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'];
+const supported = [
+  '0.3.0-alpha.1',
+  '0.3.0-rc.1',
+  '0.3.0-rc.2',
+  '0.3.0-rc.3',
+  '0.3.0-rc.4',
+  '0.3.0-rc.5',
+];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
 assert.ok(
@@ -72,7 +79,7 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.3.0-rc.3' || version === '0.3.0-rc.4'
+    version === '0.3.0-rc.3' || version === '0.3.0-rc.4' || version === '0.3.0-rc.5'
       ? currentRcBase
       : version === '0.3.0-alpha.1'
         ? alphaBase
@@ -188,7 +195,6 @@ for (const version of versions) {
     '0.2.3-alpha.4',
     '0.2.9',
     '0.3.0-alpha.2',
-    '0.3.0-rc.5',
     '0.3.0',
   ]) {
     assert.equal(

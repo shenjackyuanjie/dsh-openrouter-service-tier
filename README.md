@@ -40,7 +40,7 @@ allowBuilds:
 Release 附件是发版时构建好的完整包，内含 `lib/`、`patches/`、`cordis.patch.yml` 与 locale 资源。安装不需要 GitHub 认证，也不会触发构建或要求批准构建脚本：
 
 ```powershell
-dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/download/v0.6.1/shenjackyuanjie-dsh-openrouter-service-tier-0.6.1.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/download/v0.6.2/shenjackyuanjie-dsh-openrouter-service-tier-0.6.2.tgz --ignore-scripts
 ```
 
 把 `web` 换成实际 profile。安装后仍需按[宿主要求](#宿主要求)为当前宿主版本登记 `patchedDependencies` 补丁；未打补丁时命令与工具会拒绝修改档位。
@@ -52,7 +52,7 @@ dsh plugin --profile web add https://github.com/shenjackyuanjie/dsh-openrouter-s
 ```powershell
 npm config set '@shenjackyuanjie:registry' 'https://npm.pkg.github.com' --location=user
 npm login --scope=@shenjackyuanjie --auth-type=legacy --registry=https://npm.pkg.github.com
-dsh plugin --profile web add @shenjackyuanjie/dsh-openrouter-service-tier@0.6.1 --ignore-scripts
+dsh plugin --profile web add @shenjackyuanjie/dsh-openrouter-service-tier@0.6.2 --ignore-scripts
 ```
 
 Username 填 GitHub 用户名，Password 填 PAT；其他 scope 的依赖仍从原 npm registry 获取，认证方法参见 [GitHub npm registry 说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)。首次安装后需在插件管理器启用该 bundle；安装 overlay 只插入配置为空的控制插件，不新增/禁用 provider，也不会默认把请求改为 flex。更换宿主或插件代码后重启 Host，之后的档位修改通过原生 volatile 热更新生效。
@@ -62,12 +62,12 @@ Username 填 GitHub 用户名，Password 填 PAT；其他 scope 的依赖仍从�
 安装本地 tarball 不需要 GitHub 认证：
 
 ```powershell
-dsh plugin --profile web add D:\path\shenjackyuanjie-dsh-openrouter-service-tier-0.6.1.tgz --ignore-scripts
+dsh plugin --profile web add D:\path\shenjackyuanjie-dsh-openrouter-service-tier-0.6.2.tgz --ignore-scripts
 ```
 
 ## 宿主要求
 
-- 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3` 与 `0.3.0-rc.4`，必须使用同版本的原生 `llm-pi-ai` 补丁。未打补丁时，命令与工具会拒绝修改档位。
+- 支持 DSH `0.3.0-alpha.1`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4` 与 `0.3.0-rc.5`，必须使用同版本的原生 `llm-pi-ai` 补丁。未打补丁时，命令与工具会拒绝修改档位。
 - rc.3 与 rc.4 使用 Cordis `4.2.1`、Loader/Group/Include `1.2.1` 与 Schemastery `3.20.1`；rc.1 与 rc.2 使用 Cordis `4.2.0`、Loader/Group/Include `1.2.0` 与 Schemastery `3.20.0`；alpha.1 使用对应的 `alpha.4` 依赖。官方 CLI 要求 Node `^24.22.3 || >=26.13.1`。
 - `0.6.0` 移除了 DSH `0.2.x` 支持；如需继续使用旧宿主，请安装 [插件 `0.5.5`](https://github.com/shenjackyuanjie/dsh-openrouter-service-tier/releases/tag/v0.5.5) 或更早的匹配版本。
 - 补丁登记在实际解析 `@deepseek-ai/dsh-llm-pi-ai` 的 pnpm 项目中，运行 `pnpm install` 并重启 Host：
@@ -127,11 +127,11 @@ patchedDependencies:
 
 ### 适配 DSH 0.3.0-rc.4
 
-1. 安装 `0.6.1` 或更新的版本。
+1. 安装 `0.6.2` 或更新的版本。
 2. 把宿主的 `patchedDependencies` 改为上面的 rc.4 键与补丁文件，然后运行 `pnpm install`。
 3. 重启 Host，执行 `/openrouter-tier` 确认能读取档位。
 
-rc.4 的原生 JS 与类型文件与 rc.3 逐字节相同，因此只新增精确版本补丁键。此前四个 0.3.0 版本继续使用各自的补丁文件。
+rc.5 的原生 JS 与类型文件与 rc.4 逐字节相同，因此复用补丁内容并新增精确版本补丁键。此前五个 0.3.0 版本继续使用各自的补丁文件。
 
 ## 开发与验证
 
@@ -143,7 +143,7 @@ pnpm run check
 pnpm run test:matrix
 ```
 
-`check` 检查格式、类型和离线测试（原生设置与请求链、命令、工具和显示资源）。`test:matrix` 使用官方 tarball 和精确版本补丁，在隔离目录验证所有五个受支持版本；也可单独传入目标版本，例如 `pnpm run test:matrix -- 0.3.0-rc.4`。历史验收见 [验证记录](./validation/native-tier.md)。
+`check` 检查格式、类型和离线测试（原生设置与请求链、命令、工具和显示资源）。`test:matrix` 使用官方 tarball 和精确版本补丁，在隔离目录验证所有六个受支持版本；也可单独传入目标版本，例如 `pnpm run test:matrix -- 0.3.0-rc.4`。历史验收见 [验证记录](./validation/native-tier.md)。
 
 ## 发布
 
