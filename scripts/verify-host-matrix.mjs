@@ -17,6 +17,7 @@ const supported = [
   '0.3.0-rc.3',
   '0.3.0-rc.4',
   '0.3.0-rc.5',
+  '0.4.0-alpha.1',
 ];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
@@ -54,6 +55,15 @@ const currentRcBase = {
   '@deepseek-ai/cordis-plugin-include': '1.2.1',
   '@deepseek-ai/schemastery': '3.20.1',
 };
+const alpha04Base = {
+  ...rcBase,
+  '@deepseek-ai/cordis': '4.2.2-alpha.3',
+  '@deepseek-ai/cordis-plugin-loader': '1.2.2-alpha.3',
+  '@deepseek-ai/cordis-plugin-group': '1.2.2-alpha.3',
+  '@deepseek-ai/cordis-plugin-include': '1.2.2-alpha.3',
+  '@deepseek-ai/schemastery': '3.20.2-alpha.3',
+  '@earendil-works/pi-ai': '1.11.0',
+};
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
@@ -79,11 +89,13 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.3.0-rc.3' || version === '0.3.0-rc.4' || version === '0.3.0-rc.5'
-      ? currentRcBase
-      : version === '0.3.0-alpha.1'
-        ? alphaBase
-        : rcBase;
+    version === '0.4.0-alpha.1'
+      ? alpha04Base
+      : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
+        ? currentRcBase
+        : version === '0.3.0-alpha.1'
+          ? alphaBase
+          : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -196,6 +208,7 @@ for (const version of versions) {
     '0.2.9',
     '0.3.0-alpha.2',
     '0.3.0',
+    '0.4.0-alpha.2',
   ]) {
     assert.equal(
       evaluatePluginCompatibility(manifest, {}, unsupported)?.exempted,

@@ -1,6 +1,6 @@
 {
   "name": "@shenjackyuanjie/dsh-openrouter-service-tier",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "控制 DeepSeek Harness 原生 OpenRouter service tier，不新增模型目录，保留 thinking 和原生调用链。",
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -18,7 +18,7 @@
   },
   "engines": {
     "node": ">=22.19.0",
-    "dsh": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5"
+    "dsh": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1"
   },
   "exports": {
     ".": {
@@ -58,12 +58,12 @@
     "test:matrix": "node scripts/verify-host-matrix.mjs"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.2.0-alpha.4 || 4.2.0 || 4.2.1",
-    "@deepseek-ai/dsh-commands": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5",
-    "@deepseek-ai/dsh-llm": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5",
-    "@deepseek-ai/dsh-settings": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5",
-    "@deepseek-ai/dsh-tools": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5",
-    "@deepseek-ai/schemastery": "3.20.0-alpha.4 || 3.20.0 || 3.20.1"
+    "@deepseek-ai/cordis": "4.2.0-alpha.4 || 4.2.0 || 4.2.1 || 4.2.2-alpha.3",
+    "@deepseek-ai/dsh-commands": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1",
+    "@deepseek-ai/dsh-settings": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1",
+    "@deepseek-ai/dsh-tools": "0.3.0-alpha.1 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1",
+    "@deepseek-ai/schemastery": "3.20.0-alpha.4 || 3.20.0 || 3.20.1 || 3.20.2-alpha.3"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-settings": {
