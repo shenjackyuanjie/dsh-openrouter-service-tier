@@ -18,6 +18,7 @@ const supported = [
   '0.3.0-rc.4',
   '0.3.0-rc.5',
   '0.4.0-alpha.1',
+  '0.4.0-alpha.2',
 ];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
@@ -88,14 +89,13 @@ assert.deepEqual(
   '归档只应包含当前宿主精确版本的补丁',
 );
 for (const version of versions) {
-  const base =
-    version === '0.4.0-alpha.1'
-      ? alpha04Base
-      : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
-        ? currentRcBase
-        : version === '0.3.0-alpha.1'
-          ? alphaBase
-          : rcBase;
+  const base = ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
+    ? alpha04Base
+    : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
+      ? currentRcBase
+      : version === '0.3.0-alpha.1'
+        ? alphaBase
+        : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -208,7 +208,7 @@ for (const version of versions) {
     '0.2.9',
     '0.3.0-alpha.2',
     '0.3.0',
-    '0.4.0-alpha.2',
+    '0.4.0-alpha.3',
   ]) {
     assert.equal(
       evaluatePluginCompatibility(manifest, {}, unsupported)?.exempted,
