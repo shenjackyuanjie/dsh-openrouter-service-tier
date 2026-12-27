@@ -20,6 +20,7 @@ const supported = [
   '0.4.0-alpha.1',
   '0.4.0-alpha.2',
   '0.4.0-alpha.3',
+  '0.4.0-rc.1',
 ];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
@@ -74,6 +75,14 @@ const alpha043Base = {
   '@deepseek-ai/cordis-plugin-include': '1.2.2-alpha.4',
   '@deepseek-ai/schemastery': '3.20.2-alpha.4',
 };
+const rc04Base = {
+  ...alpha043Base,
+  '@deepseek-ai/cordis': '4.3.0',
+  '@deepseek-ai/cordis-plugin-loader': '1.3.0',
+  '@deepseek-ai/cordis-plugin-group': '1.3.0',
+  '@deepseek-ai/cordis-plugin-include': '1.3.0',
+  '@deepseek-ai/schemastery': '3.21.0',
+};
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
@@ -99,15 +108,17 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.4.0-alpha.3'
-      ? alpha043Base
-      : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
-        ? alpha04Base
-        : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
-          ? currentRcBase
-          : version === '0.3.0-alpha.1'
-            ? alphaBase
-            : rcBase;
+    version === '0.4.0-rc.1'
+      ? rc04Base
+      : version === '0.4.0-alpha.3'
+        ? alpha043Base
+        : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
+          ? alpha04Base
+          : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
+            ? currentRcBase
+            : version === '0.3.0-alpha.1'
+              ? alphaBase
+              : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
