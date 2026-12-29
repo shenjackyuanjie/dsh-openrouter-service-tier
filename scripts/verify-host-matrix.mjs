@@ -21,6 +21,8 @@ const supported = [
   '0.4.0-alpha.2',
   '0.4.0-alpha.3',
   '0.4.0-rc.1',
+  '0.4.0-rc.2',
+  '0.4.1-alpha.1',
 ];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
@@ -28,7 +30,13 @@ assert.ok(
   versions.every((v) => supported.includes(v)),
   '仅支持 ' + supported.join('、'),
 );
-assert.deepEqual(manifest.engines.dsh.split(' || '), supported);
+const series04 = '>=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1';
+assert.equal(
+  manifest.engines.dsh,
+  [...supported.filter((v) => v.startsWith('0.3.')), series04].join(' || '),
+);
+// 已发布的 0.4.0 补丁内容相同，保留旧路径，整个范围共用一份。
+const patchVersion = (v) => (v.startsWith('0.4.0-rc.') || v === '0.4.1-alpha.1' ? '0.4.0-rc.1' : v);
 for (const [name, range] of Object.entries(manifest.peerDependencies)) {
   if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, manifest.engines.dsh, name);
 }
@@ -83,6 +91,15 @@ const rc04Base = {
   '@deepseek-ai/cordis-plugin-include': '1.3.0',
   '@deepseek-ai/schemastery': '3.21.0',
 };
+const alpha041Base = {
+  ...rc04Base,
+  '@deepseek-ai/cordis': '4.3.1-alpha.1',
+  '@deepseek-ai/cordis-plugin-loader': '1.3.1-alpha.1',
+  '@deepseek-ai/cordis-plugin-group': '1.3.1-alpha.1',
+  '@deepseek-ai/cordis-plugin-include': '1.3.1-alpha.1',
+  '@deepseek-ai/schemastery': '3.21.1-alpha.1',
+  '@earendil-works/pi-ai': '1.12.0',
+};
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
@@ -103,22 +120,27 @@ run('tar', ['-xf', packName, '-C', path.basename(extraction)], matrix);
 assert.deepEqual(JSON.parse(await readFile(path.join(packed, 'package.json'), 'utf8')), manifest);
 assert.deepEqual(
   (await readdir(path.join(packed, 'patches'))).sort(),
-  ['README.md', ...supported.map((v) => `@deepseek-ai__dsh-llm-pi-ai@${v}.patch`)].sort(),
-  '归档只应包含当前宿主精确版本的补丁',
+  [
+    'README.md',
+    ...new Set(supported.map((v) => `@deepseek-ai__dsh-llm-pi-ai@${patchVersion(v)}.patch`)),
+  ].sort(),
+  '归档保留旧版补丁路径，新版共用 RC1 补丁',
 );
 for (const version of versions) {
   const base =
-    version === '0.4.0-rc.1'
-      ? rc04Base
-      : version === '0.4.0-alpha.3'
-        ? alpha043Base
-        : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
-          ? alpha04Base
-          : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
-            ? currentRcBase
-            : version === '0.3.0-alpha.1'
-              ? alphaBase
-              : rcBase;
+    version === '0.4.1-alpha.1'
+      ? alpha041Base
+      : ['0.4.0-rc.1', '0.4.0-rc.2'].includes(version)
+        ? rc04Base
+        : version === '0.4.0-alpha.3'
+          ? alpha043Base
+          : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
+            ? alpha04Base
+            : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
+              ? currentRcBase
+              : version === '0.3.0-alpha.1'
+                ? alphaBase
+                : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -137,7 +159,7 @@ for (const version of versions) {
   ]) {
     dependencies['@deepseek-ai/dsh-' + name] = version;
   }
-  const patch = 'patches/@deepseek-ai__dsh-llm-pi-ai@' + version + '.patch';
+  const patch = 'patches/@deepseek-ai__dsh-llm-pi-ai@' + patchVersion(version) + '.patch';
   await writeFile(
     path.join(target, 'package.json'),
     JSON.stringify({ ...manifest, scripts: {}, devDependencies: {}, dependencies }, null, 2) + '\n',
@@ -145,7 +167,7 @@ for (const version of versions) {
   await writeFile(
     path.join(target, 'pnpm-workspace.yaml'),
     'packages: []\npatchedDependencies:\n  "@deepseek-ai/dsh-llm-pi-ai@' +
-      version +
+      (version.startsWith('0.4.') ? series04 : version) +
       '": ' +
       patch +
       '\noverrides:\n' +
@@ -221,7 +243,13 @@ for (const version of versions) {
   );
   assert.equal(getDshRuntimeVersion(), version);
   assert.equal(evaluatePluginCompatibility(manifest), undefined, version + ' 必须通过宿主检查');
-  for (const supportedVersion of supported) {
+  for (const supportedVersion of [
+    ...supported,
+    '0.4.0-alpha.4',
+    '0.4.0-rc.3',
+    '0.4.0-rc.99',
+    '0.4.0',
+  ]) {
     assert.equal(evaluatePluginCompatibility(manifest, {}, supportedVersion), undefined);
   }
   for (const unsupported of [
@@ -231,7 +259,11 @@ for (const version of versions) {
     '0.2.9',
     '0.3.0-alpha.2',
     '0.3.0',
-    '0.4.0-alpha.4',
+    '0.4.1-alpha.1.1',
+    '0.4.1-alpha.2',
+    '0.4.1-rc.1',
+    '0.4.1',
+    '0.4.2',
   ]) {
     assert.equal(
       evaluatePluginCompatibility(manifest, {}, unsupported)?.exempted,
