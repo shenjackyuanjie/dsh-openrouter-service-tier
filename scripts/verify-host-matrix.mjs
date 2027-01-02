@@ -23,6 +23,7 @@ const supported = [
   '0.4.0-rc.1',
   '0.4.0-rc.2',
   '0.4.1-alpha.1',
+  '0.4.1-alpha.2',
 ];
 const args = process.argv.slice(2);
 const versions = args.length ? args : supported;
@@ -30,13 +31,14 @@ assert.ok(
   versions.every((v) => supported.includes(v)),
   '仅支持 ' + supported.join('、'),
 );
-const series04 = '>=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1';
+const series04 = '>=0.4.0-0 <=0.4.0 || 0.4.1-alpha.1 || 0.4.1-alpha.2';
 assert.equal(
   manifest.engines.dsh,
   [...supported.filter((v) => v.startsWith('0.3.')), series04].join(' || '),
 );
 // 已发布的 0.4.0 补丁内容相同，保留旧路径，整个范围共用一份。
-const patchVersion = (v) => (v.startsWith('0.4.0-rc.') || v === '0.4.1-alpha.1' ? '0.4.0-rc.1' : v);
+const patchVersion = (v) =>
+  v.startsWith('0.4.0-rc.') || v.startsWith('0.4.1-alpha.') ? '0.4.0-rc.1' : v;
 for (const [name, range] of Object.entries(manifest.peerDependencies)) {
   if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, manifest.engines.dsh, name);
 }
@@ -100,6 +102,14 @@ const alpha041Base = {
   '@deepseek-ai/schemastery': '3.21.1-alpha.1',
   '@earendil-works/pi-ai': '1.12.0',
 };
+const alpha0412Base = {
+  ...alpha041Base,
+  '@deepseek-ai/cordis': '4.3.1-alpha.3',
+  '@deepseek-ai/cordis-plugin-loader': '1.3.1-alpha.3',
+  '@deepseek-ai/cordis-plugin-group': '1.3.1-alpha.3',
+  '@deepseek-ai/cordis-plugin-include': '1.3.1-alpha.3',
+  '@deepseek-ai/schemastery': '3.21.1-alpha.3',
+};
 function run(command, args, cwd) {
   const result = spawnSync(command, args, {
     cwd,
@@ -128,19 +138,21 @@ assert.deepEqual(
 );
 for (const version of versions) {
   const base =
-    version === '0.4.1-alpha.1'
-      ? alpha041Base
-      : ['0.4.0-rc.1', '0.4.0-rc.2'].includes(version)
-        ? rc04Base
-        : version === '0.4.0-alpha.3'
-          ? alpha043Base
-          : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
-            ? alpha04Base
-            : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
-              ? currentRcBase
-              : version === '0.3.0-alpha.1'
-                ? alphaBase
-                : rcBase;
+    version === '0.4.1-alpha.2'
+      ? alpha0412Base
+      : version === '0.4.1-alpha.1'
+        ? alpha041Base
+        : ['0.4.0-rc.1', '0.4.0-rc.2'].includes(version)
+          ? rc04Base
+          : version === '0.4.0-alpha.3'
+            ? alpha043Base
+            : ['0.4.0-alpha.1', '0.4.0-alpha.2'].includes(version)
+              ? alpha04Base
+              : ['0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5'].includes(version)
+                ? currentRcBase
+                : version === '0.3.0-alpha.1'
+                  ? alphaBase
+                  : rcBase;
   const target = path.join(matrix, version);
   await mkdir(target, { recursive: true });
   for (const file of manifest.files) {
@@ -260,7 +272,8 @@ for (const version of versions) {
     '0.3.0-alpha.2',
     '0.3.0',
     '0.4.1-alpha.1.1',
-    '0.4.1-alpha.2',
+    '0.4.1-alpha.2.1',
+    '0.4.1-alpha.3',
     '0.4.1-rc.1',
     '0.4.1',
     '0.4.2',
